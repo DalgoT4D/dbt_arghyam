@@ -30,10 +30,19 @@ WITH expense AS (
         todate::date 
 ),
 
+tenant_user_map AS (
+    SELECT DISTINCT ON (tenantid)
+        tenantid,
+        username
+    FROM {{ ref('transformed_tenantid') }}
+    WHERE tenantid IS NOT NULL
+    ORDER BY tenantid, username
+),
+
 final AS (
     SELECT 
         COALESCE(d.tenantid, e.tenantid) AS tenantid,  
-        COALESCE(d.username, 'Unknown') AS username,  
+        COALESCE(d.username, tum.username, 'Unknown') AS username,  
         COALESCE(e.total_expenditure, 0) AS total_expenditure,  
         COALESCE(DATE(d.meeting_date + interval '1 DAY'), e.meeting_date) AS meeting_date, 
         COALESCE(d.reporting_year, EXTRACT(YEAR FROM e.meeting_date)) AS reporting_year, 
@@ -61,17 +70,32 @@ final AS (
         ON 
             d.tenantid = e.tenantid
             AND DATE(d.meeting_date + interval '1 DAY') = e.meeting_date
+    LEFT JOIN tenant_user_map AS tum
+        ON COALESCE(d.tenantid, e.tenantid) = tum.tenantid
 )
 
 SELECT 
-    tenantid,
-    username,
-    reporting_month_number AS "माह",
-    reporting_year AS "वर्ष",
-    meeting_date,
-    MAX(total_expenditure) AS total_expenditure,
-    SUM(total_amount_paid) AS total_amount_paid
-FROM 
-    final
+    f.tenantid,
+    f.username,
+    br.block_name,
+    br.district_name,
+    br.gp_name,
+    br.ward_name,
+    f.reporting_month_number AS "माह",
+    f.reporting_year AS "वर्ष",
+    f.meeting_date,
+    MAX(f.total_expenditure) AS total_expenditure,
+    SUM(f.total_amount_paid) AS total_amount_paid
+FROM final AS f
+LEFT JOIN {{ ref('bridge_dim') }} AS br
+    ON f.username = br.username
 GROUP BY 
-    tenantid, username, reporting_month_number, reporting_year, meeting_date
+    f.tenantid,
+    f.username,
+    br.block_name,
+    br.district_name,
+    br.gp_name,
+    br.ward_name,
+    f.reporting_month_number,
+    f.reporting_year,
+    f.meeting_date

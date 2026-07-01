@@ -93,12 +93,19 @@ SELECT
     COALESCE(f.total_advance, 0) AS total_advance,
     COALESCE(f.total_arrears, 0) AS total_arrears,
     COALESCE(u.username, 'No Username') AS username,
+    b.block_name,
+    b.district_name,
+    b.gp_name,
+    b.ward_name,
     TO_CHAR(TO_DATE(f.reporting_month, 'FMMonth'), 'MM - Month') AS "माह"
 FROM final AS f
 LEFT JOIN {{ ref('transformed_tenantid') }} AS u
     ON f.tenantid = u.tenantid
+LEFT JOIN {{ ref('bridge_dim') }} AS b
+    ON u.username = b.username
 GROUP BY
     f.tenantid, f.consumercode, f.reporting_month, f.reporting_year, 
     f.total_amount_paid, f.total_amount_due, f.total_advance, f.total_arrears, 
-    u.username,f.status
+    u.username, b.block_name, b.district_name, b.gp_name, b.ward_name,
+    f.status
 ORDER BY f.tenantid, "माह"

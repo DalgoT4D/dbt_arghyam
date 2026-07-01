@@ -15,19 +15,32 @@ WITH extract_raw_data AS (
     FROM {{ ref ('subjects_cdc') }} AS sub
 ),
 
+user_map AS (
+    -- choose the most recent username for each subject (by meeting_date)
+    SELECT DISTINCT ON (subject_id)
+        subject_id,
+        username
+    FROM {{ ref('dedup_enc') }}
+    WHERE username IS NOT NULL
+    ORDER BY subject_id, meeting_date DESC
+),
+
 transform_keys AS (
     SELECT 
-        subjects_id,
-        ward_name,
-        block_name,
-        district_name,
-        gp_name
-    FROM extract_raw_data
+        e.subjects_id,
+        um.username,
+        e.ward_name,
+        e.block_name,
+        e.district_name,
+        e.gp_name
+    FROM extract_raw_data e
+    LEFT JOIN user_map um ON um.subject_id = e.subjects_id
 )
 
 SELECT
     cast( {{ dbt_utils.generate_surrogate_key(['subjects_id']) }} AS varchar) AS id,
     subjects_id,
+    username,
     ward_name,
     block_name,
     district_name,
