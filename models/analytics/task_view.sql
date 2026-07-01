@@ -54,4 +54,20 @@ pivoted AS (
     GROUP BY meeting_date, username
 )
 
-SELECT * FROM pivoted
+SELECT
+    p.username,
+    br.block_name,
+    br.district_name,
+    br.gp_name,
+    br.ward_name,
+    p.meeting_date,
+    p."वर्ष",
+    p.reporting_month,
+    p."WIMC Meeting",
+    p."Jal Chaupal",
+    p."Log book record",
+    p."Water Quality Testing",
+    p."Tank Cleaning"
+FROM pivoted AS p
+LEFT JOIN {{ ref('bridge_dim') }} AS br
+    ON p.username = br.username

@@ -108,6 +108,10 @@ tariff_collection AS (
 
 SELECT
     ws.username,
+    br.block_name,
+    br.district_name,
+    br.gp_name,
+    br.ward_name,
     ws.total_days,
     ws.avg_days_with_water AS "पानी के औसत दिनों",
     COALESCE(ws.total_days_with_water, 0) AS "जलापूर्ति_वाले_दिन",
@@ -194,3 +198,5 @@ LEFT JOIN
     tank_cleaning AS wt ON ws.username = wt.username -- Corrected Join
 LEFT JOIN
     tariff_collection AS tc ON ws.username = tc.username
+LEFT JOIN
+    {{ ref('bridge_dim') }} AS br ON ws.username = br.username
