@@ -44,6 +44,7 @@ extract_fields AS (
 SELECT 
     encounter_id,
     meeting_date,
+    meeting_date::date AS dalgo_date,
     ward_name,
     block_name,
     district_name,

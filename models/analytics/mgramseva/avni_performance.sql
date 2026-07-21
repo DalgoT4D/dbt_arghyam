@@ -30,6 +30,7 @@
 WITH water_stats AS (
     SELECT
         username,
+        MAX(meeting_date)::date AS dalgo_date,
         avg(days_with_water) AS avg_days_with_water,
         SUM(days_with_water) AS total_days_with_water,
         SUM(days_with_water + days_no_water) AS total_days
@@ -108,6 +109,7 @@ tariff_collection AS (
 
 SELECT
     ws.username,
+    ws.dalgo_date,
     br.block_name,
     br.district_name,
     br.gp_name,

@@ -42,6 +42,7 @@ SELECT
     -- activity.activity_id, -- FK to activity_dim
     -- brd.location_id, -- same as SK of location_dim table (FK)
     exd.meeting_date,
+    exd.meeting_date::date AS dalgo_date,
     EXTRACT(MONTH FROM CAST(exd.meeting_date AS TIMESTAMP)) AS reporting_month,
     EXTRACT(YEAR FROM CAST(exd.meeting_date AS TIMESTAMP)) AS reporting_year,
     exd.username,

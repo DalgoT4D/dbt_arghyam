@@ -61,6 +61,7 @@ SELECT
     br.gp_name,
     br.ward_name,
     p.meeting_date,
+    p.meeting_date::date AS dalgo_date,
     p."वर्ष",
     p.reporting_month,
     p."WIMC Meeting",
