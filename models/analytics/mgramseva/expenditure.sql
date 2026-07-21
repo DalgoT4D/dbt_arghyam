@@ -84,6 +84,7 @@ SELECT
     f.reporting_month_number AS "माह",
     f.reporting_year AS "वर्ष",
     f.meeting_date,
+    f.meeting_date::date AS dalgo_date,
     MAX(f.total_expenditure) AS total_expenditure,
     SUM(f.total_amount_paid) AS total_amount_paid
 FROM final AS f

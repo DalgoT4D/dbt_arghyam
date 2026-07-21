@@ -88,6 +88,7 @@ final_calculation AS (
 
 SELECT 
     meeting_date,
+    meeting_date::date AS dalgo_date,
     reporting_year,
     reporting_month,
     ward_name,

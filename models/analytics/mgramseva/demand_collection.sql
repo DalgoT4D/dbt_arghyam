@@ -85,6 +85,7 @@ SELECT
     f.tenantid, -- Explicit qualification
     f.consumercode,
     MIN(f.meeting_date) AS meeting_date, -- Select one meeting date per month
+    MIN(f.meeting_date)::date AS dalgo_date,
     f.reporting_month,
     f.reporting_year,
     f.status,
