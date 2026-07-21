@@ -223,6 +223,7 @@ SELECT
     activity_id,
     username,
     meeting_date,
+    meeting_date::date AS dalgo_date,
     parameter AS "पैरामीटर",
     last_test_done_value AS "अंतिम परीक्षण किया गया मान",
     permissible_limits AS "अनुमेय सीमा",

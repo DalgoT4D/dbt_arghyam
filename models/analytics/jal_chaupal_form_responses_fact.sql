@@ -61,6 +61,7 @@ extract_fields AS (
 SELECT 
     encounter_id,
     meeting_date,
+    meeting_date::date AS dalgo_date,
     extract(MONTH FROM meeting_date::timestamp) AS reporting_month,
     extract(YEAR FROM meeting_date::timestamp) AS reporting_year,
     CASE 
